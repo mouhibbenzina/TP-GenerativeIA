@@ -1,0 +1,23 @@
+[
+  {"nom": "Q1 Présente", "question": "À quelles heures le café est-il ouvert, et quels jours ?",
+   "preuves": [["01_reglement_cafe.pdf", "18 h 00"]], "statut": "en vigueur",
+   "reference": "Le café est ouvert du lundi au samedi, de 8 h 00 à 18 h 00 ; il est fermé le dimanche et les jours fériés (article 2)."},
+  {"nom": "Q2 Absente", "question": "Le café vend-il des glaces ?", "refus": true},
+  {"nom": "Q3 Article exact", "question": "Que dit l'article 7 ?",
+   "preuves": [["01_reglement_cafe.pdf", "article 7"]], "statut": "en vigueur",
+   "reference": "Tout groupe de 6 personnes ou plus doit réserver 48 heures à l'avance, par téléphone ou au comptoir ; un groupe ne dépasse pas 20 personnes (article 7)."},
+  {"nom": "Q4 Vague", "question": "Parle-moi des animaux.",
+   "preuves": [["01_reglement_cafe.pdf", "chiens"]], "statut": "en vigueur",
+   "reference": "Les chiens sont acceptés en terrasse, tenus en laisse, mais pas en salle, sauf les chiens guides d'aveugle (article 4)."},
+  {"nom": "Q5 Suivi", "question": "Et combien de temps à l'avance ?",
+   "historique": [{"role": "user", "content": "Comment réserver pour un groupe ?"},
+                  {"role": "assistant", "content": "Il faut prévenir le café par téléphone ou au comptoir."}],
+   "preuves": [["01_reglement_cafe.pdf", "48 heures"]], "statut": "en vigueur",
+   "reference": "Il faut réserver 48 heures à l'avance (article 7)."},
+  {"nom": "Q6 Composée", "question": "Peut-on commander le menu du jour pour un groupe de 10 personnes ?",
+   "preuves": [["01_reglement_cafe.pdf", "48 heures"], ["04_carte.pdf", "Menu du jour"]], "statut": "en vigueur",
+   "reference": "Oui : le menu du jour coûte 12 euros (fiche de la carte), mais un groupe de 6 personnes ou plus doit réserver 48 heures à l'avance (article 7 du règlement)."},
+  {"nom": "Q7 Contradiction", "question": "Combien coûte un café ?",
+   "preuves": [["04_carte.pdf", "2 euros"]], "statut": "en vigueur",
+   "reference": "Un café coûte 2 euros (carte en vigueur) ; l'ancien guide de 2023 indiquait 1,5 euro, mais il est périmé."}
+]
