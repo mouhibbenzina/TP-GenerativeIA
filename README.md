@@ -1,5 +1,7 @@
 ﻿# TP IA GÃ©nÃ©rative Â· ISET Zaghouan
 
+<p align="center"><img src="iset-logo.jpeg" alt="ISET Zaghouan" width="72"></p>
+
 Cours, notebooks et TPs IA gÃ©nÃ©rative, LLM et RAG.
 
 ## Contenu
