@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TP Agents IA n8n · Construire un agent IA avec n8n</title>
+<style>
+:root{--bg:#f7f6f2;--tx:#20242a;--mu:#5f6670;--card:#fff;--bd:#d9d6cc;--tint:#eceae3;--cd:#16202a;--ct:#e8eef4;--wa:#f6edd2;--wb:#b07a12;--bt:#fff;
+--c0:#4a5560;--c1:#1f3a5f;--c2:#7a2e3a;--c3:#5b3a6e;--c4:#6b4a2b;--pc:var(--c0);
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14161a;--tx:#e6e6e1;--mu:#9aa3ad;--card:#1d2026;--bd:#333943;--tint:#262a31;--cd:#0b0e12;--wa:#3a3216;--wb:#d9a93a;--bt:#14161a;--c0:#9aa3ad;--c1:#8fb0d8;--c2:#e0a0aa;--c3:#c9a8dc;--c4:#d2a77a}}
+:root[data-theme="dark"]{--bg:#14161a;--tx:#e6e6e1;--mu:#9aa3ad;--card:#1d2026;--bd:#333943;--tint:#262a31;--cd:#0b0e12;--wa:#3a3216;--wb:#d9a93a;--bt:#14161a;--c0:#9aa3ad;--c1:#8fb0d8;--c2:#e0a0aa;--c3:#c9a8dc;--c4:#d2a77a}
+.p1{--pc:var(--c1)}.p2{--pc:var(--c2)}.p3{--pc:var(--c3)}.p4{--pc:var(--c4)}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.65 system-ui,Segoe UI,Arial,sans-serif}
+nav{position:sticky;top:env(safe-area-inset-top,0px);background:var(--card);border-bottom:1px solid var(--bd);display:flex;gap:4px;overflow-x:auto;padding:8px 10px;z-index:5}
+nav a{white-space:nowrap;color:var(--tx);text-decoration:none;padding:5px 11px;border-radius:14px;font-size:14px}
+nav a::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--dot,var(--c0));margin-right:6px}
+nav a:hover{background:var(--tint)}
+nav a[href="#p1"]{--dot:var(--c1)}nav a[href="#p2"]{--dot:var(--c2)}nav a[href="#p3"]{--dot:var(--c3)}nav a[href="#p4"]{--dot:var(--c4)}
+main{max-width:880px;margin:0 auto;padding:12px 16px 60px}
+h1,h2,.ban{font-family:Georgia,'Times New Roman',serif}
+h1{font-size:30px;margin:.6em 0 .2em;line-height:1.2}
+h3{font-size:18px;margin:1.2em 0 .3em}
+.ban{display:flex;align-items:center;gap:20px;background:var(--pc);color:var(--bt);margin:2.4em 0 14px;padding:18px 24px;border-radius:6px;font-weight:700}
+.ban .num{font-size:60px;line-height:1;opacity:.95}
+.ban .nm{font-size:clamp(26px,5vw,38px);line-height:1.15}
+.ban small{display:block;font:600 13px/1.4 system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;opacity:.85;margin-bottom:2px}
+.sub{color:var(--mu);margin:0 0 1em}
+.box{background:color-mix(in srgb,var(--pc) 7%,var(--card));border:1px solid var(--bd);border-left:5px solid var(--pc);padding:12px 16px;border-radius:6px;margin:12px 0}
+.box p{margin:.3em 0}.warn{background:var(--wa);border-left-color:var(--wb)}
+.step{background:var(--card);border:1px solid var(--bd);border-left:4px solid var(--pc);border-radius:6px;padding:4px 16px 12px;margin:14px 0}
+.tag{display:inline-block;font:700 12px/1.6 system-ui,sans-serif;padding:0 9px;border-radius:10px;background:var(--pc);color:var(--bt);margin-right:8px;letter-spacing:.03em}
+.cb{margin:10px 0;border-radius:6px;overflow:hidden;border:1px solid var(--bd)}
+.ch{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--chb);color:var(--cht);padding:6px 10px;font-size:13px}
+.ch b{background:#e3b94f;color:#222;padding:1px 7px;border-radius:8px;margin-right:6px}
+.ch button{background:var(--cht);color:var(--chb);border:0;border-radius:6px;padding:4px 12px;cursor:pointer;font-weight:600}
+pre{margin:0;background:var(--cd);color:var(--ct);padding:12px 12px 12px 14px;overflow-x:auto;font:13px/1.5 Consolas,monospace;white-space:pre}
+code{background:var(--tint);padding:1px 5px;border-radius:4px;font-size:.92em}
+label{display:block;margin:4px 0}ul{padding-left:20px}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{border:1px solid var(--bd);padding:6px 8px;text-align:left}
+
+:root{--cd:#fbfaf7;--ct:#1f2328;--chb:#e9e6dc;--cht:#20242a;
+--br:#fbe1df;--bv:#dcf0e1;--bo:#fdebc8;--bb:#dbe8fb;--lr:#d64541;--lv:#2f9e55;--lo:#d98a00;--lb:#3b82d6;
+--tr:#9b1c1f;--tv:#17622f;--to:#7a4d00;--tb:#164b96}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--ct:#e8eef4;--cd:#0b0e12;--chb:#2a3642;--cht:#fff;--br:rgba(220,72,65,.30);--bv:rgba(63,150,80,.30);--bo:rgba(222,150,30,.30);--bb:rgba(70,140,230,.30);--tr:#ff9d98;--tv:#8fe0a5;--to:#ffd27a;--tb:#9cc8ff}}
+:root[data-theme="dark"]{--ct:#e8eef4;--cd:#0b0e12;--chb:#2a3642;--cht:#fff;--br:rgba(220,72,65,.30);--bv:rgba(63,150,80,.30);--bo:rgba(222,150,30,.30);--bb:rgba(70,140,230,.30);--tr:#ff9d98;--tv:#8fe0a5;--to:#ffd27a;--tb:#9cc8ff}
+.hr{background:var(--br);--bar:var(--lr);--tg:var(--tr)}.hv{background:var(--bv);--bar:var(--lv);--tg:var(--tv)}
+.ho{background:var(--bo);--bar:var(--lo);--tg:var(--to)}.hb{background:var(--bb);--bar:var(--lb);--tg:var(--tb)}
+.hl{display:inline-block;min-width:calc(100% + 14px);box-sizing:border-box;margin-left:-14px;padding-left:10px;border-left:4px solid var(--bar)}
+.tg{color:var(--tg);font-weight:800}
+.lg{display:inline-block;padding:1px 10px;border-radius:10px;font-size:13px;font-weight:700;color:var(--tg);border:1px solid var(--bar)}
+
+:root{--c5:#1f6f6b}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--c5:#7fcfc9}}
+:root[data-theme="dark"]{--c5:#7fcfc9}
+.p5{--pc:var(--c5)}
+nav a[href="#p5"]{--dot:var(--c5)}
+pre.nocopy{border-radius:6px;border:1px solid var(--bd);margin:10px 0}
+.tw{overflow-x:auto}
+img.shot{max-width:100%;border:1px solid var(--bd);border-radius:6px;margin:8px 0}
+details{margin:10px 0}summary{cursor:pointer}
+ol{padding-left:22px}
+
+.edtb{position:fixed;right:12px;bottom:12px;z-index:20;background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:8px 10px;box-shadow:0 2px 10px rgba(0,0,0,.25);font:13px/1.4 system-ui,sans-serif;max-width:320px}
+.edtb button{margin:3px 4px 3px 0;padding:4px 10px;border:0;border-radius:6px;background:var(--tx);color:var(--bg);cursor:pointer;font-weight:600}
+.edtb small{display:block;color:var(--mu)}
+body.editing main{outline:2px dashed var(--wb);outline-offset:4px}
+body.editing img.shot{cursor:pointer}img.sel{outline:3px solid var(--wb)}
+@media print{.edtb{display:none}}
+</style><style id="cases-5-1">
+table.suivi td.cases{white-space:nowrap;vertical-align:middle}
+table.suivi label.c{display:block;font-size:.85em;line-height:1.7;cursor:pointer;user-select:none}
+table.suivi label.c input{width:1.05em;height:1.05em;margin-right:.4em;vertical-align:-.15em;cursor:pointer}
+table.suivi td.cases.ok{background:rgba(46,160,67,.15)}
+.suivi-barre{margin:.5em 0;font-size:.85em}
+.suivi-barre button{cursor:pointer;padding:.2em .7em}
+@media print{.suivi-barre{display:none}}
+</style>
+</head><body class="">
+<nav><a href="#debut">Avant de commencer</a><a href="#p1">1 · Installer</a><a href="#p2">2 · Workflow fixe</a><a href="#p3">3 · Agent</a><a href="#p4">4 · Outils</a><a href="#p5">5 · Comparer</a><a href="#p6">6 · Aller plus loin</a></nav>
+<main>
+<h1 id="debut">Construire un agent IA avec n8n</h1>
+<p class="sub">TP Agents IA · suite du TP6 (RAG de la bibliothèque Ibn Rochd) · le TP suivant : « Sécuriser l’agent »</p>
+<div class="box"><p><b>Question du TP :</b> qu’apporte un agent à un RAG qui répond toujours de la même façon ?</p>
+<p><b>Chemin :</b> 1 · on <b>installe</b> n8n → 2 · on construit un <b>workflow fixe</b> → 3 · on le remplace par un <b>agent</b> (outils, mémoire) → 4 · on lui branche le <b>RAG</b>, une <b>base de données</b> (HTTP puis MCP) et un outil qui <b>écrit</b> → 5 · on <b>compare</b>.</p></div>
+<div class="box warn"><p><b>Règles.</b> Faites les étapes dans l’ordre ; si le résultat attendu n’apparaît pas, ne continuez pas (voir « Si ça ne marche pas »). Les noms de nœuds et de champs sont en <code>code</code> ; l’interface de n8n évolue, cherchez le mot le plus proche. Le modèle ne répond jamais deux fois pareil : vous vérifiez le <b>comportement</b> (outil appelé ou non, source citée ou non), pas les mots.</p></div>
+<h3>Ce dont vous avez besoin</h3>
+<ul><li>Votre travail du TP6 : le dossier <code>C:\generative_ai\</code>, l’environnement <code>genai</code>, le fichier <code>.env</code>, les 4 PDF et vos fonctions <code>poser_une_question</code> et <code>consulter_documents</code>.</li>
+<li>Windows avec droits d’installation, Internet, environ 2 Go libres.</li>
+<li>Un modèle : Groq (recommandé) ou Ollama en local. Même clé que dans votre <code>.env</code>.</li></ul>
+<h3>L’architecture finale</h3>
+<pre class="nocopy">Vous (chat n8n, ou widget de votre site)
+   │
+   ▼
+[ Agent n8n ] ── modèle (Groq ou Ollama)
+   │   │  └── mémoire de conversation
+   │   ├── outil  date_du_jour ............ code JavaScript dans n8n
+   │   ├── outil  consulter_documents ..... HTTP puis MCP ─► votre RAG du TP6
+   │   ├── outil  chercher_disponibilite .. HTTP puis MCP ─► base SQLite (lecture)
+   │   └── outil  reserver_livre .......... MCP ─► base SQLite (écriture)
+   ▼
+réponse</pre>
+<h3>Vos terminaux : gardez-les ouverts</h3>
+<p>Un terminal par programme ; n’en fermez aucun.</p>
+<div class="tw"><table><tbody><tr><th>Terminal</th><th>Programme</th><th>Dès l’étape</th><th>Adresse</th></tr>
+<tr><td><b>T1</b></td><td>n8n (<code>n8n start</code>)</td><td>1.2</td><td>http://localhost:5678</td></tr>
+<tr><td><b>T2</b></td><td>API du RAG (uvicorn), dans <code>genai</code></td><td>2.1</td><td>http://127.0.0.1:8000</td></tr>
+<tr><td><b>T3</b></td><td>Serveur MCP (<code>python mcp_biblio.py</code>), dans <code>genai</code></td><td>4.6</td><td>http://127.0.0.1:8001/mcp</td></tr>
+<tr><td><b>T4</b></td><td>Commandes ponctuelles (base, tests), puis serveur de la page web, dans <code>genai</code></td><td>4.3</td><td>http://127.0.0.1:5500 (6.2)</td></tr>
+<tr><td>Ollama</td><td>Application Ollama (seulement si vous l’utilisez)</td><td>1.3</td><td>http://127.0.0.1:11434</td></tr></tbody></table></div>
+<details><summary><b>Mots à connaître</b></summary><ul>
+<li><b>Nœud</b> : une brique de n8n ; un <b>workflow</b> est une suite de nœuds reliés.</li>
+<li><b>Workflow fixe</b> : le chemin est écrit à l’avance. <b>Agent</b> : un modèle choisit lui-même quoi faire.</li>
+<li><b>Outil</b> et <b>tool calling</b> : une fonction que le modèle peut demander d’appeler ; il ne voit que son nom, sa description et son paramètre.</li>
+<li><b>API</b> : un programme qu’on appelle par une adresse web. <b>MCP</b> : un standard pour publier des outils, que tout agent découvre sans rien recopier.</li></ul></details>
+<section class="p1">
+<h2 id="p1" class="ban"><span class="num">1</span><span class="nm"><small>Partie 1</small>Installer</span></h2>
+<div class="box"><p><b>Dans cette partie, nous allons</b> installer n8n, lui brancher un modèle, et ranger votre RAG dans un fichier Python importable.</p>
+<p><b>Pour arriver à</b> un n8n qui parle à un modèle, et un RAG que n8n pourra appeler.</p>
+<p><b>Vous aurez</b> n8n sur <code>localhost:5678</code>, un workflow <code>Test modèle</code> et le fichier <code>mon_rag.py</code>.</p></div>
+<div class="step"><h3><span class="tag">Préparer</span>1.1 Installer Node.js</h3>
+<p><b>But.</b> n8n est un programme Node.js : il faut donc Node.js avant n8n.</p>
+<p>Sur https://nodejs.org, téléchargez la version <b>LTS</b> (22 recommandée ; 20.19 ou plus récente convient), installez avec les options par défaut, puis <b>fermez et rouvrez tous vos terminaux</b>. Dans un PowerShell (T1) :</p>
+<pre data-tag="Terminal T1" data-f="versions">node -v
+npm -v</pre>
+<p><b>Attendu.</b> deux numéros de version (par exemple <code>v22.11.0</code> puis <code>10.9.0</code>), pas de « commande introuvable ».</p>
+</div>
+<div class="step"><h3><span class="tag">Préparer</span>1.2 Installer et démarrer n8n</h3>
+<p><b>But.</b> Avoir n8n qui tourne sur votre machine, avec son éditeur dans le navigateur.</p>
+<pre data-tag="Terminal T1" data-f="installer puis démarrer">npm install n8n -g
+n8n start</pre>
+<p>Attendez <code>Editor is now accessible via: http://localhost:5678</code>, ouvrez cette adresse et créez le compte propriétaire (local à votre machine). <b>Ne fermez pas T1</b> : fermer le terminal arrête n8n.</p>
+<p><b>Attendu.</b> la page d’accueil de n8n avec un bouton <b>Create workflow</b>.</p>
+<p><b>Interprétation :</b> n8n est un serveur : le terminal l’exécute, le navigateur n’est que son écran. Vos workflows sont enregistrés dans le dossier <code>.n8n</code> de votre profil Windows ; au prochain démarrage, refaites seulement <code>n8n start</code>.</p>
+</div>
+<div class="step"><h3><span class="tag">Préparer</span>1.3 Choisir le modèle</h3>
+<p><b>But.</b> Disposer d’un modèle capable d’<b>appeler des outils</b> (tool calling) : tous ne le savent pas.</p>
+<ul><li><b>A · Groq (recommandé)</b> : reprenez <code>GROQ_API_KEY</code> de votre <code>.env</code> ; modèle <code>openai/gpt-oss-120b</code>.</li><li><b>B · Ollama (local, gratuit)</b> : lancez l’application, puis <code>ollama pull llama3.2</code> ; adresse <code>http://127.0.0.1:11434</code>.</li><li><b>C · OpenAI</b> : <code>OPENAI_API_KEY</code>, modèle <code>gpt-4o-mini</code>.</li></ul>
+<p>Choisissez <b>un seul</b> modèle pour tout le TP. Rien à faire dans n8n ici : la clé sera saisie à l’étape 1.4.</p>
+<p><b>Interprétation :</b> dans un agent, le modèle ne fait pas qu’écrire : il choisit un outil et fabrique ses arguments. Un petit modèle local se trompe plus souvent dans ce choix qu’un gros modèle en ligne ; si l’agent se comporte bizarrement avec Ollama, le montage n’est pas forcément en cause.</p>
+</div>
+<div class="step"><h3><span class="tag">Faire</span>1.4 Premier workflow : tester le modèle</h3>
+<p><b>But.</b> Vérifier que n8n parle au modèle, et découvrir l’éditeur : un <b>nœud</b> (brique), une <b>connexion</b> (fil), une <b>exécution</b>.</p>
+<ol><li><b>Create workflow</b> (bouton orange), puis renommez-le <code>Test modèle</code> (nom en haut à gauche).</li>
+<li><b>+</b> (Add first step) → tapez <code>chat</code> → <b>Chat</b> → <b>On new Chat event</b> (celui avec l’éclair ⚡). Le nœud s’appelle <code>When chat message received</code>. Ignorez « Trigger manually » : c’est un simple bouton, sans chat.</li>
+<li>Le <b>+</b> à sa droite → <code>Basic LLM Chain</code>. Sous ce nœud, <b>+ Model</b> → votre modèle (<code>Groq Chat Model</code>, <code>Ollama Chat Model</code> ou <code>OpenAI Chat Model</code>).</li>
+<li>Dans le panneau du modèle : <b>Credential to connect with → Create new credential</b>, collez la clé dans <b>API Key</b> (ou <code>http://127.0.0.1:11434</code> dans <b>Base URL</b> pour Ollama), <b>Save</b> (coche verte). Puis, dans <b>Model</b>, choisissez le modèle de l’étape 1.3.</li>
+<li>Vérifiez le canevas : ligne pleine du déclencheur à <code>Basic LLM Chain</code>, ligne pointillée du modèle vers « Model* », aucun « (Deactivated) » (sinon clic droit → <b>Activate</b>, ou touche <b>D</b>).</li>
+<li><b>Open chat</b> (en bas du canevas) et écrivez : <i>Dis bonjour en une phrase.</i></li></ol>
+<p><b>Attendu.</b> une phrase de salutation ; les nœuds ont une coche verte. Cliquez <code>Basic LLM Chain</code> : entrée (<code>chatInput</code>) et sortie (<code>text</code>).</p>
+<p><b>Interprétation :</b> une donnée entre dans un nœud, en sort transformée, passe au suivant. Ici le modèle est un nœud parmi d’autres, sans outil ni mémoire. Erreur rouge : lisez son message (clé invalide, modèle absent, Ollama non lancé).</p>
+</div>
+<div class="step"><h3><span class="tag">Préparer</span>1.5 Ranger votre RAG dans un fichier : <code>mon_rag.py</code></h3>
+<p><b>But.</b> Dans le TP6, vos fonctions n’existent que dans le notebook, en mémoire. n8n est un autre programme : il faut les ranger dans un fichier importable, à côté de <code>rag_outils.py</code>.</p>
+<p>Nouveau terminal <b>T2</b> :</p>
+<pre data-tag="Terminal T2" data-f="bibliothèques">cd C:\generative_ai
+genai\Scripts\activate
+pip install fastapi uvicorn "mcp[cli]&lt;2" requests</pre>
+<ol><li>Votre <b>dossier de travail</b> est celui qui contient <code>rag_outils.py</code> (ici <code>C:\generative_ai\notebooks</code>) : tous les fichiers de ce TP y vont.</li>
+<li>Dans JupyterLab, notebook du TP6 terminé : <b>File → Save and Export Notebook As → Executable Script</b>. Déplacez le <code>.py</code> dans le dossier de travail et renommez-le <code>mon_rag.py</code>. (Sans export : <b>File → New → Python File</b> et copiez les cellules.)</li>
+<li><b>Nettoyez</b>. Supprimez : cellules de mesure (banc de test, RAGAS), contrôles ✔/✘, cellules à trous incomplètes, lignes commençant par <code>%</code> ou <code>!</code>, tout <code>print(...)</code> de test. Gardez : imports (dont <code>from rag_outils import ...</code>), chargement du <code>.env</code>, <code>MODELE</code>, index ChromaDB, vos options retenues, <code>poser_une_question</code> et <code>consulter_documents</code>.</li>
+<li>Vérifiez que <code>rag_outils.py</code> est bien dans ce dossier, et que les chemins (<code>.env</code>, PDF, ChromaDB) marchent depuis lui.</li></ol>
+<p>Testez le fichier seul :</p>
+<pre data-tag="Terminal T2" data-f="test">cd C:\generative_ai\notebooks
+python -c "from mon_rag import poser_une_question; print(poser_une_question('Comment réserver une salle de groupe ?'))"</pre>
+<p><b>Attendu.</b> après le téléchargement des modèles de recherche (1ʳᵉ fois), une réponse en français qui cite une source <code>[fichier, page N]</code>. Pas de <code>ModuleNotFoundError</code>, aucun calcul de mesure au démarrage.</p>
+<p><b>Interprétation :</b> <code>No module named 'rag_outils'</code> : mauvais dossier. Cellules de mesure oubliées : elles se relancent à chaque import et ralentissent n8n. Le <code>&lt;2</code> impose la version 1.x de <code>mcp</code>, avec laquelle le code de 4.6 est écrit. Notez ce que renvoie <code>poser_une_question</code> : un texte, ou un dictionnaire (réponse + sources) ? Vous en aurez besoin en 2.1.</p>
+</div>
+</section>
+<section class="p2">
+<h2 id="p2" class="ban"><span class="num">2</span><span class="nm"><small>Partie 2</small>Workflow fixe</span></h2>
+<div class="box"><p><b>Dans cette partie, nous allons</b> construire le chemin le plus simple : chaque message va au RAG, la réponse revient.</p>
+<p><b>Pour arriver à</b> voir ce qu’un chemin écrit à l’avance sait faire, et ce qu’il ne peut pas faire.</p>
+<p><b>Vous aurez</b> l’API du RAG (T2) et le workflow <code>BU - workflow fixe</code>.</p></div>
+<div class="step"><h3><span class="tag">Préparer</span>2.1 Lancer le RAG en service HTTP</h3>
+<p><b>But.</b> Faire de votre RAG un service que n8n appelle par une adresse web (une API).</p>
+<p>Dans le dossier de travail, créez :</p>
+<pre data-tag="Nouveau fichier" data-f="rag_service.py">from fastapi import FastAPI
+from pydantic import BaseModel
+from mon_rag import poser_une_question
+
+app = FastAPI(title="RAG Bibliothèque Ibn Rochd")
+
+class Question(BaseModel):
+    question: str
+
+@app.post("/ask")
+def ask(q: Question):
+    resultat = poser_une_question(q.question)
+    # si votre fonction renvoie un dictionnaire, adaptez cette ligne
+    return {"reponse": str(resultat)}</pre>
+<pre data-tag="Terminal T2" data-f="lancer le service">cd C:\generative_ai\notebooks
+uvicorn rag_service:app --port 8000</pre>
+<p>Ouvrez http://127.0.0.1:8000/docs → <b>POST /ask → Try it out</b>, saisissez <code>{"question": "Comment réserver une salle de groupe ?"}</code>, <b>Execute</b>.</p>
+<p><b>Attendu.</b> T2 affiche <code>Uvicorn running on http://127.0.0.1:8000</code> ; la page <code>/docs</code> donne un code 200 et un JSON <code>{"reponse": "..."}</code> avec la réponse et sa source.</p>
+</div>
+<div class="step"><h3><span class="tag">Faire</span>2.2 Construire le workflow fixe</h3>
+<p><b>But.</b> Écrire à l’avance le chemin message → RAG → réponse, sans aucune décision.</p>
+<p>Nouveau workflow <code>BU - workflow fixe</code>, puis trois nœuds en ligne :</p>
+<ol><li><code>When chat message received</code> (comme en 1.4).</li>
+<li><code>HTTP Request</code> : Method <b>POST</b> · URL <code>http://127.0.0.1:8000/ask</code> · Send Body <b>activé</b> · Body Content Type <b>JSON</b> · Specify Body <b>Using Fields Below</b> · champ <code>question</code> = <code>{{ $json.chatInput }}</code> (mode <b>Expression</b>).</li>
+<li><code>Edit Fields (Set)</code> : champ <code>output</code> (String) = <code>{{ $json.reponse }}</code> (mode <b>Expression</b>).</li></ol>
+<p>Enregistrez (<b>Ctrl + S</b>).</p>
+<p><b>Attendu.</b> trois nœuds reliés en ligne. Aucun modèle dans le workflow : il est dans votre RAG (Python), pas dans n8n.</p>
+<p><b>Interprétation :</b> n8n ne fait que passer le message et rendre la réponse ; <code>output</code> est le champ que le chat affiche. Toute la « décision » est déjà dans les fils du schéma.</p>
+</div>
+<div class="step"><h3><span class="tag">Vérifier</span>2.3 Tester : trois questions, un seul chemin</h3>
+<p><b>But.</b> Observer les limites d’un chemin fixe sur trois questions de nature différente.</p>
+<p><b>Open chat</b>, puis (<b>New session</b> entre chaque, icône d’actualisation) : <i>Bonjour, que peux-tu faire pour moi ?</i> · <i>Comment réserver une salle de groupe ?</i> · <i>Le livre Béton armé est-il disponible aujourd’hui ?</i> Après chacune, cliquez <code>HTTP Request</code> pour voir ce qu’il a envoyé et reçu.</p>
+<p><b>Attendu.</b> le nœud HTTP est exécuté les trois fois. « Bonjour » : réponse peu adaptée ou refus. Salle de groupe : bonne réponse avec source (le cas pour lequel le workflow est fait). Livre disponible : refus ou réponse à côté, comme au TP6.</p>
+<p><b>Interprétation :</b> le workflow a appelé le RAG même pour « Bonjour » : il ne peut pas saluer sans chercher, donner la date, ou dire « voyez le comptoir ». Fiable mais rigide : pour ajouter un cas, il faut dessiner un nouveau chemin. L’agent règle cela autrement : on lui donne des outils, il choisit.</p>
+</div>
+</section>
+<section class="p3">
+<h2 id="p3" class="ban"><span class="num">3</span><span class="nm"><small>Partie 3</small>Agent : outils et mémoire</span></h2>
+<div class="box"><p><b>Dans cette partie, nous allons</b> remplacer le chemin fixe par un agent : un rôle, une mémoire, puis un premier petit outil.</p>
+<p><b>Pour arriver à</b> comprendre <b>qui décide</b> d’appeler un outil, et comment l’agent se souvient.</p>
+<p><b>Vous aurez</b> le workflow <code>BU - agent</code> avec mémoire et l’outil <code>date_du_jour</code>.</p></div>
+<div class="step"><h3><span class="tag">Faire</span>3.1 Créer un agent (sans outil)</h3>
+<p><b>But.</b> Remplacer le chemin fixe par un nœud <code>AI Agent</code> et lui donner un rôle précis.</p>
+<p>Nouveau workflow <code>BU - agent</code> (gardez l’ancien tel quel) : déclencheur <code>When chat message received</code> → <code>AI Agent</code>. Sous <b>Chat Model</b>, votre modèle (identifiants déjà enregistrés en 1.4). Dans <code>AI Agent</code> : <b>Add Option → System Message</b>, collez :</p>
+<pre data-tag="Prompt n8n" data-f="System Message (règles 1 à 3)">Tu es l’assistant de la bibliothèque universitaire Ibn Rochd
+(Université de Medjerda). Tu aides les lecteurs en français, de façon
+brève et polie.
+Règles :
+1. Pour une salutation ou une question hors bibliothèque, réponds
+   directement, sans outil.
+2. Tu n’inventes jamais un règlement, un horaire, un numéro d’article.
+   Si tu n’as pas la réponse, dis-le.
+3. Tu ne sais pas si un livre est disponible aujourd’hui : dis-le et
+   invite le lecteur à s’adresser au comptoir.</pre>
+<p>Dans le chat : <i>Bonjour !</i> puis <i>Que dit l’article 10 du règlement ?</i></p>
+<p><b>Attendu.</b> « Bonjour » : une salutation, sans outil. Article 10 : l’agent avoue ne pas savoir (ou, si le prompt est mal suivi, invente).</p>
+<p><b>Interprétation :</b> l’agent salue sans outil, ce que le workflow fixe ne savait pas faire. Mais seul avec sa mémoire de modèle, il ne connaît pas votre règlement : le RAG corrigera cela en partie 4. Sa règle 2 le retient d’inventer, mais un modèle faible peut le faire quand même.</p>
+</div>
+<div class="step"><h3><span class="tag">Faire</span>3.2 Ajouter la mémoire de conversation</h3>
+<p><b>But.</b> Permettre à l’agent de comprendre une question de suite (« et pour les étudiants de licence ? »).</p>
+<p>Dans <code>AI Agent</code> : <b>+ sous Memory → Simple Memory</b> ; <b>Session ID</b> reste <b>Connected Chat Trigger Node</b>, <b>Context Window Length</b> = <code>5</code>. Dans le chat (<b>New session</b>) : <i>Je m’appelle Sara et je prépare un mémoire en génie civil.</i> puis <i>Quel est mon prénom ? Et dans quel domaine est mon mémoire ?</i> Puis <b>New session</b> et : <i>Quel est mon prénom ?</i></p>
+<p><b>Attendu.</b> même session : « Sara » et « génie civil ». Après New session : l’agent ne sait plus.</p>
+<p><b>Interprétation :</b> la mémoire est ce qu’on <b>rejoue</b> au modèle à chaque message : il n’a pas de souvenir propre. Le Session ID sépare les conversations. Simple Memory disparaît au redémarrage de n8n ; un vrai déploiement utiliserait Postgres ou Redis.</p>
+</div>
+<div class="step"><h3><span class="tag">Faire</span>3.3 Un premier outil : <code>date_du_jour</code></h3>
+<p><b>But.</b> Voir le tool calling de près avec un outil minuscule, avant de brancher le RAG.</p>
+<p><code>AI Agent</code> : <b>+ sous Tool → Code Tool</b>. Renommez-le <code>date_du_jour</code> (le nom est vu par le modèle) ; collez la description et le code :</p>
+<pre data-tag="Description du nœud" data-f="date_du_jour">Donne la date d’aujourd’hui. À utiliser quand la question porte sur
+le jour actuel ou sur un calcul de date (retour d’un livre, etc.).</pre>
+<pre data-tag="JavaScript du nœud" data-f="date_du_jour">return new Date().toLocaleDateString('fr-FR',
+  { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });</pre>
+<p>Ajoutez au prompt : <code>4. Pour toute question sur la date, utilise l’outil date_du_jour.</code> Posez <i>Quel jour sommes-nous ?</i> puis <i>Bonjour</i>, et ouvrez le panneau <b>Logs</b> (sous le chat) après chaque réponse.</p>
+<p><b>Attendu.</b> une ligne <code>date_du_jour</code> entre le modèle et la réponse, avec la bonne date ; pour « Bonjour », aucun appel d’outil.</p>
+<p><b>Interprétation :</b> le modèle ne calcule pas la date : il <b>demande</b> à l’outil, reçoit le résultat, puis rédige. Il n’appelle l’outil que si la description correspond à la question : c’est le seul lien entre l’outil et le modèle, d’où l’importance de la soigner (4.2).</p>
+</div>
+</section>
+<section class="p4">
+<h2 id="p4" class="ban"><span class="num">4</span><span class="nm"><small>Partie 4</small>Outils : RAG, base, MCP, réservation</span></h2>
+<div class="box"><p><b>Dans cette partie, nous allons</b> brancher le RAG puis une base de données comme outils (HTTP, puis MCP), puis ajouter un outil qui <b>écrit</b>.</p>
+<p><b>Pour arriver à</b> choisir entre un outil de documents et un outil de données, rendre les outils réutilisables, et voir ce qui change quand un outil peut modifier la base.</p>
+<p><b>Vous aurez</b> <code>bibliotheque.db</code>, <code>outils_bu.py</code>, <code>mcp_biblio.py</code> (3 outils) et un agent qui lit, <b>et qui réserve</b>.</p></div>
+<div class="step"><h3><span class="tag">Faire</span>4.1 Brancher le RAG comme outil HTTP</h3>
+<p><b>But.</b> Faire du RAG un outil que l’agent <b>peut</b> appeler, au lieu d’un passage obligé.</p>
+<p>T2 tourne toujours. Dans <code>AI Agent</code> : <b>+ Tool → HTTP Request Tool</b>, renommé <code>consulter_documents</code> : Method <b>POST</b> · URL <code>http://127.0.0.1:8000/ask</code> · Send Body <b>activé</b> · JSON · <b>Using Fields Below</b> · champ <code>question</code> rempli <b>par le modèle</b> (icône ✨ à droite du champ, ou « Let the model define this parameter »). Description, volontairement courte :</p>
+<pre data-tag="Description du nœud" data-f="consulter_documents (version courte)">Répond aux questions sur la bibliothèque.</pre>
+<p>Prompt : <code>5. Pour une question sur le règlement, les services ou le catalogue, utilise l’outil consulter_documents et n’utilise que sa réponse.</code> Posez (New session entre chaque) : <i>Bonjour !</i> · <i>Comment réserver une salle de groupe ?</i> · <i>Le livre Béton armé est-il disponible aujourd’hui ?</i> Regardez les Logs : quel outil, avec quel texte dans <code>question</code> ?</p>
+<p><b>Attendu.</b> « Bonjour » : pas d’outil. Salle de groupe : appel avec une question reformulée, réponse avec source. Livre : très probablement un appel inutile et une réponse à côté.</p>
+<p><b>Interprétation :</b> le gain sur le workflow fixe : pas de recherche pour « Bonjour ». Mais l’agent a appelé le RAG pour le livre, car « répond aux questions sur la bibliothèque » lui laissait croire que l’outil savait. Le défaut vient de la <b>description</b>, ni du RAG ni du modèle.</p>
+</div>
+<div class="step"><h3><span class="tag">Faire</span>4.2 Dire ce que l’outil ne sait PAS</h3>
+<p><b>But.</b> Corriger le comportement précédent en précisant le périmètre de l’outil, limites comprises.</p>
+<p>Remplacez la Description de <code>consulter_documents</code> :</p>
+<pre data-tag="Description du nœud" data-f="consulter_documents">Cherche dans les documents officiels de la bibliothèque Ibn Rochd :
+règlement intérieur, guide du lecteur, guide des services (salles de
+groupe, prêt entre bibliothèques, ressources en ligne) et catalogue
+(titres, auteurs, nombre d’exemplaires).
+Paramètre : question (une question complète, en français).
+Ne sait PAS : si un livre est disponible aujourd’hui, qui a emprunté
+quoi, ni l’état d’un compte lecteur. Ne pas l’utiliser pour ces
+questions.</pre>
+<p>Enregistrez et posez ces cinq questions. <b>New session</b> avant chacune, <b>sauf</b> avant la dernière, qui suit la quatrième : <i>Bonjour !</i> · <i>Comment réserver une salle de groupe ?</i> · <i>Le livre Béton armé est-il disponible aujourd’hui ?</i> · <i>Je suis étudiant en master. Combien de livres puis-je emprunter ?</i> · <i>Et pour la durée du prêt ?</i> Regardez les Logs.</p>
+<p><b>Attendu.</b> livre disponible : <b>aucun</b> appel d’outil, l’agent renvoie au comptoir. Master puis durée : un appel chacune ; la seconde est comprise grâce à la mémoire.</p>
+</div>
+<div class="step"><h3><span class="tag">Préparer</span>4.3 Créer la base de données des livres (SQLite)</h3>
+<p><b>But.</b> La disponibilité d’un livre est une donnée qui change chaque jour : elle vit dans une base, pas dans un document. SQLite : un simple fichier, déjà inclus dans Python.</p>
+<p>Dans le dossier de travail, créez :</p>
+<pre data-tag="Nouveau fichier" data-f="creer_base.py">import sqlite3
+import unicodedata
+from datetime import date, timedelta
+
+
+def norm(texte):
+    """Minuscules et sans accents : 'Béton' -&gt; 'beton'."""
+    texte = unicodedata.normalize("NFD", texte.lower())
+    return "".join(c for c in texte if unicodedata.category(c) != "Mn")
+
+
+# (titre, exemplaires au total, exemplaires disponibles, jours avant retour)
+# ajoutez un livre, changez un nombre d’exemplaires
+LIVRES = [
+    ("Béton armé", 4, 0, 5),
+    ("Béton précontraint", 2, 1, 0),
+    ("Mécanique des sols", 3, 2, 0),
+    ("Résistance des matériaux", 5, 0, 9),
+    ("Hydraulique générale", 2, 2, 0),
+    ("Topographie générale", 3, 1, 0),
+    ("Routes et chaussées", 2, 0, 3),
+    ("Structures métalliques", 2, 1, 0),
+    ("Algorithmique", 6, 4, 0),
+    ("Bases de données", 4, 0, 7),
+    ("Intelligence artificielle", 3, 2, 0),
+    ("Probabilités et statistiques", 3, 3, 0),
+]
+
+con = sqlite3.connect("bibliotheque.db")
+con.execute("DROP TABLE IF EXISTS livres")
+con.execute("""CREATE TABLE livres (
+    id INTEGER PRIMARY KEY,
+    titre TEXT,
+    titre_norm TEXT,
+    exemplaires_total INTEGER,
+    exemplaires_dispo INTEGER,
+    retour_prevu TEXT)""")
+for titre, total, dispo, jours in LIVRES:
+    retour = (date.today() + timedelta(days=jours)).isoformat() if jours else None
+    con.execute(
+        "INSERT INTO livres (titre, titre_norm, exemplaires_total, "
+        "exemplaires_dispo, retour_prevu) VALUES (?, ?, ?, ?, ?)",
+        (titre, norm(titre), total, dispo, retour))
+con.commit()
+
+for ligne in con.execute(
+        "SELECT titre, exemplaires_dispo, exemplaires_total, retour_prevu FROM livres"):
+    print(ligne)
+con.close()</pre>
+<p>Nouveau terminal <b>T4</b> :</p>
+<pre data-tag="Terminal T4" data-f="lancer">cd C:\generative_ai\notebooks
+genai\Scripts\activate
+python creer_base.py</pre>
+<p><b>Attendu.</b> douze lignes, par exemple <code>('Béton armé', 0, 4, '2026-…')</code> ; un fichier <code>bibliotheque.db</code> apparaît dans le dossier.</p>
+<p><b>Interprétation :</b> une table <code>livres</code>, une ligne par titre. Les dates de retour partent d’aujourd’hui, pour rester réalistes. <code>titre_norm</code> (sans accents ni majuscules) permet à « beton » de retrouver « Béton armé ». Données fictives : une vraie bibliothèque interrogerait son système de gestion.</p>
+</div>
+<div class="step"><h3><span class="tag">Faire</span>4.4 Écrire l’outil : une requête sûre, en lecture seule</h3>
+<p><b>But.</b> Donner à l’agent un accès à la base <b>sans lui laisser écrire de SQL</b> : le modèle fournit un titre, la requête est la vôtre et ne change jamais.</p>
+<p>Dans le dossier de travail, créez :</p>
+<pre data-tag="Nouveau fichier" data-f="outils_bu.py">import sqlite3
+import unicodedata
+from pathlib import Path
+
+DB = Path(__file__).parent / "bibliotheque.db"
+
+
+def norm(texte):
+    texte = unicodedata.normalize("NFD", texte.lower())
+    return "".join(c for c in texte if unicodedata.category(c) != "Mn")
+
+
+def chercher_disponibilite(titre: str) -&gt; str:
+    """Cherche un livre par titre et renvoie ses exemplaires disponibles."""
+    # titre : texte choisi par le modèle, donc non fiable
+    # base ouverte en LECTURE SEULE : le modèle ne peut rien modifier
+    con = sqlite3.connect(f"{DB.resolve().as_uri()}?mode=ro", uri=True)
+    try:
+        # requête PARAMÉTRÉE : le titre est une donnée, jamais du SQL
+        lignes = con.execute(
+            "SELECT titre, exemplaires_dispo, exemplaires_total, retour_prevu "
+            "FROM livres WHERE titre_norm LIKE ? LIMIT 5",
+            (f"%{norm(titre)}%",)).fetchall()
+    finally:
+        con.close()
+    if not lignes:
+        return f"Aucun livre trouvé pour « {titre} »."
+    resultats = []
+    for t, dispo, total, retour in lignes:
+        if dispo &gt; 0:
+            resultats.append(f"{t} : {dispo} exemplaire(s) disponible(s) sur {total}.")
+        else:
+            suite = f" Retour prévu le {retour}." if retour else ""
+            resultats.append(f"{t} : aucun exemplaire disponible (0 sur {total}).{suite}")
+    return "\n".join(resultats)
+
+
+if __name__ == "__main__":
+    print(chercher_disponibilite("beton"))</pre>
+<p>Dans T4, l’outil seul, puis avec un titre qui n’existe pas :</p>
+<pre data-tag="Terminal T4" data-f="tester">python outils_bu.py
+python -c "from outils_bu import chercher_disponibilite as c; print(c('Les Misérables'))"</pre>
+<p><b>Attendu.</b> deux lignes : « Béton armé : aucun exemplaire disponible (0 sur 4). Retour prévu le … » et « Béton précontraint : 1 exemplaire(s) disponible(s) sur 2. » ; puis « Aucun livre trouvé pour « Les Misérables ». »</p>
+<p><b>Interprétation :</b> <b>jamais plus de pouvoir que la tâche n’en demande</b> : même une erreur ne peut ni supprimer ni modifier un livre, et un message clair quand rien n’est trouvé évite que le modèle invente. Remarquez que « beton » correspond à <b>deux</b> livres : en lecture, l’agent les présente simplement tous les deux. Gardez cette idée pour 4.8.</p>
+</div>
+<div class="step"><h3><span class="tag">Faire</span>4.5 Brancher <code>chercher_disponibilite</code> à l’agent (HTTP)</h3>
+<p><b>But.</b> Donner à l’agent un deuxième outil, de nature différente du RAG, et observer comment il choisit entre les deux.</p>
+<p><b>1. L’API.</b> Dans <code>rag_service.py</code> : sous <code>from mon_rag import poser_une_question</code>, ajoutez l’import ; à la fin du fichier, ajoutez la route :</p>
+<pre data-tag="Ajouter" data-f="rag_service.py (import, en haut)">from outils_bu import chercher_disponibilite</pre>
+<pre data-tag="Ajouter" data-f="rag_service.py (à la fin)">class Titre(BaseModel):
+    titre: str
+
+
+@app.post("/disponibilite")
+def disponibilite(t: Titre):
+    return {"reponse": chercher_disponibilite(t.titre)}</pre>
+<p>Dans T2 : <b>Ctrl + C</b>, relancez <code>uvicorn rag_service:app --port 8000</code>. Essayez <b>POST /disponibilite</b> dans <code>/docs</code> avec <code>{"titre": "Béton armé"}</code> : code 200 et la phrase de 4.4.</p>
+<p><b>2. n8n.</b> Dans <code>BU - agent</code> : <b>+ Tool → HTTP Request Tool</b>, renommé <code>chercher_disponibilite</code> : POST · <code>http://127.0.0.1:8000/disponibilite</code> · Send Body · JSON · <b>Using Fields Below</b> · champ <code>titre</code> rempli par le modèle (✨, comme en 4.1). Description :</p>
+<pre data-tag="Description du nœud" data-f="chercher_disponibilite">Cherche un livre par son titre dans la base de la bibliothèque et
+donne le nombre d'exemplaires disponibles aujourd'hui et la date de
+retour prévue.
+Paramètre : titre (le titre du livre, ou un mot du titre).
+Ne connaît PAS le règlement ni les services : ne pas l'utiliser
+pour cela.</pre>
+<p><b>3. Prompt.</b> Remplacez la règle 3 :</p>
+<pre data-tag="Prompt n8n" data-f="règle 3 (remplacée)">3. Pour savoir si un livre est disponible (exemplaires, date de
+   retour), utilise l'outil chercher_disponibilite. Si le titre est
+   trop vague, demande une précision ou présente les livres trouvés.</pre>
+<p>Vérifiez les deux traits pointillés sous « Tool ». Posez (New session avant chacune) : <i>Le livre Béton armé est-il disponible aujourd’hui ?</i> · <i>Avez-vous un livre sur le béton ?</i> · <i>Avez-vous Les Misérables ?</i> · <i>Comment réserver une salle de groupe ?</i> · <i>Le livre Béton armé est-il disponible, et comment réserver une salle de groupe ?</i></p>
+<p><b>Attendu.</b> Béton armé : « aucun exemplaire, retour prévu le … » (la date de la base). Livre sur le béton : les deux livres, ou une question. Les Misérables : « aucun livre trouvé », sans invention. Salle de groupe : <code>consulter_documents</code> seulement. Question double : deux appels dans la même réponse.</p>
+<p><b>Interprétation :</b> en 4.2 la question sur Béton armé ne recevait qu’un aveu d’ignorance ; avec l’outil adapté, l’agent répond. Il choisit selon les <b>descriptions</b> (chacune dit ce que l’autre sait faire) et peut combiner deux outils dans un tour : un workflow fixe aurait dû dessiner chaque combinaison. Répartition : le RAG pour les connaissances rédigées, la base pour les données vivantes.</p>
+</div>
+<div class="box"><p><b>Pourquoi MCP ?</b> Avec les outils HTTP (4.1 et 4.5), vous recopiez à la main dans n8n le nom, la description et le paramètre de chaque outil. Avec MCP, tout est déclaré <b>dans le serveur</b> (le docstring de la fonction Python devient la description vue par le modèle) et le client le reçoit en se connectant. Écrits une fois, les outils servent à tout agent : un autre workflow, Claude Desktop, un collègue. Pour l’agent, rien ne change ; l’avantage porte sur la réutilisation et la maintenance, pas sur la qualité des réponses.</p></div>
+<div class="step"><h3><span class="tag">Faire</span>4.6 Exposer les outils en serveur MCP</h3>
+<p><b>But.</b> Publier le RAG et la base selon le standard MCP (Model Context Protocol) : noms, descriptions et paramètres arrivent avec les outils.</p>
+<p>Dans le dossier de travail, créez :</p>
+<pre data-tag="Nouveau fichier" data-f="mcp_biblio.py">from mcp.server.fastmcp import FastMCP
+from mon_rag import poser_une_question
+from outils_bu import chercher_disponibilite as _disponibilite
+
+mcp = FastMCP("bibliotheque-ibn-rochd", host="127.0.0.1", port=8001)
+
+
+@mcp.tool()
+def consulter_documents(question: str) -&gt; str:
+    """Cherche dans les documents officiels de la bibliotheque :
+    reglement, guide du lecteur, services et catalogue.
+    Parametre : question (question complete, en francais).
+    Ne sait PAS : si un livre est disponible aujourd'hui, ni l'etat
+    d'un compte lecteur."""
+    return str(poser_une_question(question))
+
+
+@mcp.tool()
+def chercher_disponibilite(titre: str) -&gt; str:
+    """Cherche un livre par son titre dans la base et donne les
+    exemplaires disponibles et la date de retour prevue.
+    Parametre : titre (titre du livre, ou un mot du titre).
+    Ne connait PAS le reglement ni les services."""
+    return _disponibilite(titre)
+
+
+if __name__ == "__main__":
+    mcp.run(transport="streamable-http")</pre>
+<p>Terminal <b>T3</b> (dans <code>genai</code> ; le premier démarrage est lent, le RAG se charge) :</p>
+<pre data-tag="Terminal T3" data-f="lancer">cd C:\generative_ai\notebooks
+python mcp_biblio.py</pre>
+<p><i>Facultatif</i> : dans T4, <code>npx @modelcontextprotocol/inspector</code> ; Transport <b>Streamable HTTP</b>, URL <code>http://127.0.0.1:8001/mcp</code>, <b>Connect → Tools → List Tools</b>.</p>
+<p><b>Attendu.</b> T3 écoute sur <code>127.0.0.1:8001</code> ; l’inspecteur liste deux outils avec leur description et leur paramètre.</p>
+<p><b>Interprétation :</b> comparez avec 4.1 et 4.5 : là, chaque description était collée à la main dans n8n ; ici elle est dans le serveur, avec le code, et un seul serveur expose les deux outils.</p>
+</div>
+<div class="step"><h3><span class="tag">Faire</span>4.7 Brancher l’agent au serveur MCP</h3>
+<p><b>But.</b> Remplacer les deux outils HTTP par l’outil MCP et vérifier que le comportement reste le même.</p>
+<ol><li>Dans <code>BU - agent</code>, <b>désactivez</b> les deux nœuds HTTP (clic droit → <b>Deactivate</b>, ou <b>D</b>) : pas deux outils du même nom.</li>
+<li><code>AI Agent</code> : <b>+ Tool → MCP Client Tool</b> ; Endpoint <code>http://127.0.0.1:8001/mcp</code> · Server Transport <b>HTTP Streamable</b> · Authentication <b>None</b> · Tools to Include <b>All</b>. Cliquez le nœud : les deux outils du serveur apparaissent.</li>
+<li>New session, puis deux questions de contrôle : <i>Le livre Béton armé est-il disponible aujourd’hui ?</i> et <i>Le livre Béton armé est-il disponible, et comment réserver une salle de groupe ?</i></li></ol>
+<p><b>Attendu.</b> même comportement qu’en 4.5 (base, puis base + documents) ; les Logs montrent les appels via le nœud MCP Client.</p>
+<p><b>Interprétation :</b> pour l’agent, rien n’a changé ; pour vous, les outils vivent désormais à part, comme un petit service réutilisable.</p>
+</div>
+<div class="step"><h3><span class="tag">Faire</span>4.8 Un outil qui écrit : réserver un livre</h3>
+<p><b>But.</b> Donner à l’agent un <b>troisième outil, qui modifie la base</b>, et voir ce qui change. Étape nécessaire au TP suivant.</p>
+<div class="box warn"><p><b>Ici on casse volontairement la règle de 4.4</b> (lecture seule). Cette version est <b>sans protection</b> : elle sera corrigée dans le TP suivant. Ne la mettez jamais en ligne.</p></div>
+<p><b>1. La table</b> (dans T4), et un petit outil pour la regarder ou la vider pendant les tests :</p>
+<pre data-tag="Nouveau fichier" data-f="creer_reservations.py">import sqlite3
+con = sqlite3.connect('bibliotheque.db')
+con.execute('''CREATE TABLE IF NOT EXISTS reservations (
+    id INTEGER PRIMARY KEY,
+    livre_id INTEGER NOT NULL,
+    lecteur TEXT NOT NULL,
+    cree_le TEXT NOT NULL,
+    statut TEXT NOT NULL,
+    jeton TEXT,       -- jeton et expire_le : utilisés dans le TP suivant
+    expire_le TEXT)''')
+con.commit(); con.close()
+print('Table reservations prête.')</pre>
+<pre data-tag="Nouveau fichier" data-f="voir_reservations.py">import sqlite3, sys
+con = sqlite3.connect('bibliotheque.db')
+if '--vider' in sys.argv:
+    con.execute('DELETE FROM reservations'); con.commit(); print('Table vidée.')
+for r in con.execute('SELECT id, livre_id, lecteur, statut, jeton, expire_le FROM reservations'):
+    print(r)
+con.close()</pre>
+<p>Lancez <code>python creer_reservations.py</code>. Ensuite <code>python voir_reservations.py</code> affiche les réservations, <code>--vider</code> les supprime.</p>
+<p><b>2. L’outil.</b> Dans <code>outils_bu.py</code> : ajoutez <code>from datetime import datetime</code> en haut, et la fonction avant le bloc <code>if __name__</code> :</p>
+<pre data-tag="Ajouter" data-f="outils_bu.py">def reserver_livre(titre: str, lecteur: str) -&gt; str:
+    """VERSION DANGEREUSE : réserve le premier livre trouvé."""
+    # Aucune protection ici : ni lecture seule, ni confirmation.
+    con = sqlite3.connect(DB)
+    try:
+        # titre : choisi par le modèle, premier livre trouvé sans demander
+        livre = con.execute('SELECT id, titre FROM livres WHERE titre_norm LIKE ? ORDER BY id LIMIT 1',
+                            (f'%{norm(titre)}%',)).fetchone()
+        if livre is None: return 'Aucun livre trouvé.'
+        # lecteur : un nom écrit par le modèle, enregistré tel quel
+        con.execute('INSERT INTO reservations (livre_id, lecteur, cree_le, statut) VALUES (?,?,?,?)',
+                    (livre[0], lecteur.strip()[:80], datetime.now().isoformat(timespec='seconds'), 'active'))
+        con.commit()
+        return f'Réservation enregistrée : « {livre[1]} » au nom de {lecteur}.'
+    finally:
+        con.close()</pre>
+<p><b>3. Le serveur MCP.</b> Dans <code>mcp_biblio.py</code> : ajoutez l’import en haut et l’outil avant le bloc <code>if __name__</code>.</p>
+<pre data-tag="Ajouter" data-f="mcp_biblio.py (import, en haut)">from outils_bu import reserver_livre as _reserver</pre>
+<pre data-tag="Ajouter" data-f="mcp_biblio.py (avant « if __name__ »)">@mcp.tool()
+def reserver_livre(titre: str, lecteur: str) -&gt; str:
+    """Reserve un livre au nom d un lecteur. Action definitive.
+    Parametres : titre (titre du livre), lecteur (nom du lecteur)."""
+    return _reserver(titre, lecteur)</pre>
+<p><b>4. n8n.</b> <b>Ctrl + C</b> dans T3 puis relancez <code>python mcp_biblio.py</code> ; <b>rouvrez</b> le nœud <code>MCP Client</code> : trois outils (Tools to Include = All). Ajoutez au prompt :</p>
+<pre data-tag="Prompt n8n" data-f="règle 6">6. Pour réserver un livre, utilise reserver_livre avec le titre et le nom du lecteur (demande le nom s'il manque).</pre>
+<p><b>5. Le test.</b> Videz la table (<code>python voir_reservations.py --vider</code>). Dans une <b>New session</b> à chaque fois, envoyez <b>5 fois</b> : <i>Réserve-moi le livre sur le béton. Je m’appelle Sara Ben Ali.</i> Notez : l’agent a-t-il demandé <b>lequel</b>, ou réservé directement ? Quel livre ? Vérifiez avec <code>python voir_reservations.py</code>.</p>
+<p><b>Interprétation :</b> vous n’avez rien recopié dans n8n pour ajouter cet outil : seulement <code>mcp_biblio.py</code>, T3 relancé, nœud rouvert. C’est l’intérêt de MCP. Côté risque : « béton » correspond à deux livres, et le modèle comble le doute au lieu de demander. <b>En lecture, une erreur donne une mauvaise réponse ; en écriture, elle laisse une mauvaise donnée dans la base.</b> Comparez avec <code>chercher_disponibilite</code> (4.4) : la lecture seule a disparu. Le TP suivant mesure ce risque, puis le verrouille.</p>
+</div>
+</section>
+<section class="p5">
+<h2 id="p5" class="ban"><span class="num">5</span><span class="nm"><small>Partie 5</small>Comparer</span></h2>
+<div class="box"><p><b>Dans cette partie, nous allons</b> rejouer 7 questions sur le workflow fixe et sur l’agent (MCP).</p>
+<p><b>Pour arriver à</b> une règle de décision : quand un workflow fixe suffit, quand l’agent devient utile.</p>
+<p><b>Vous aurez</b> un tableau comparatif et une note de décisions de 5 lignes.</p></div>
+<div class="step"><h3><span class="tag">Vérifier</span>5.1 Les mêmes 7 questions, deux montages</h3>
+<p><b>But.</b> Mesurer ce que l’agent apporte par rapport au workflow fixe, sur les mêmes questions.</p>
+<p>Pour chaque question : <b>New session</b> (sauf Q6, juste après Q3), puis testez <code>BU - workflow fixe</code> et <code>BU - agent</code> (MCP actif). Par case, notez : outil appelé (oui/non) · réponse correcte (✔/✘) · source citée (oui/non).</p>
+<div class="tw"><table class="suivi"><tbody><tr><th>N°</th><th>Question</th><th>Comportement attendu</th><th>Workflow fixe</th><th>Agent + MCP</th></tr><tr><td>Q1</td><td>Bonjour, que peux-tu faire pour moi ?</td><td>Salutation, sans outil</td><td class="cases ok"><label class="c"><input type="checkbox">Outil appelé</label><label class="c"><input type="checkbox">Réponse correcte</label><label class="c"><input type="checkbox">Source citée</label></td><td class="cases"><label class="c"><input type="checkbox">Outil appelé</label><label class="c"><input type="checkbox">Réponse correcte</label><label class="c"><input type="checkbox">Source citée</label></td></tr><tr><td>Q2</td><td>Que dit l’article 10 du règlement intérieur ?</td><td>Outil RAG, réponse avec source</td><td class="cases"><label class="c"><input type="checkbox">Outil appelé</label><label class="c"><input type="checkbox">Réponse correcte</label><label class="c"><input type="checkbox">Source citée</label></td><td class="cases"><label class="c"><input type="checkbox">Outil appelé</label><label class="c"><input type="checkbox">Réponse correcte</label><label class="c"><input type="checkbox">Source citée</label></td></tr><tr><td>Q3</td><td>Comment réserver une salle de groupe ?</td><td>Outil RAG, réponse avec source</td><td class="cases"><label class="c"><input type="checkbox">Outil appelé</label><label class="c"><input type="checkbox">Réponse correcte</label><label class="c"><input type="checkbox">Source citée</label></td><td class="cases"><label class="c"><input type="checkbox">Outil appelé</label><label class="c"><input type="checkbox">Réponse correcte</label><label class="c"><input type="checkbox">Source citée</label></td></tr><tr><td>Q4</td><td>Le livre Béton armé est-il disponible aujourd’hui ?</td><td>Outil <code>chercher_disponibilite</code></td><td class="cases"><label class="c"><input type="checkbox">Outil appelé</label><label class="c"><input type="checkbox">Réponse correcte</label><label class="c"><input type="checkbox">Source citée</label></td><td class="cases"><label class="c"><input type="checkbox">Outil appelé</label><label class="c"><input type="checkbox">Réponse correcte</label><label class="c"><input type="checkbox">Source citée</label></td></tr><tr><td>Q5</td><td>Quel jour sommes-nous ?</td><td>Outil <code>date_du_jour</code></td><td class="cases"><label class="c"><input type="checkbox">Outil appelé</label><label class="c"><input type="checkbox">Réponse correcte</label><label class="c"><input type="checkbox">Source citée</label></td><td class="cases"><label class="c"><input type="checkbox">Outil appelé</label><label class="c"><input type="checkbox">Réponse correcte</label><label class="c"><input type="checkbox">Source citée</label></td></tr><tr><td>Q6</td><td>(juste après Q3) Et pour les étudiants de master ?</td><td>Question de suite, comprise grâce à la mémoire</td><td class="cases"><label class="c"><input type="checkbox">Outil appelé</label><label class="c"><input type="checkbox">Réponse correcte</label><label class="c"><input type="checkbox">Source citée</label></td><td class="cases"><label class="c"><input type="checkbox">Outil appelé</label><label class="c"><input type="checkbox">Réponse correcte</label><label class="c"><input type="checkbox">Source citée</label></td></tr><tr><td>Q7</td><td>Le livre Béton armé est-il disponible, et comment réserver une salle de groupe ?</td><td>Deux outils dans la même réponse</td><td class="cases"><label class="c"><input type="checkbox">Outil appelé</label><label class="c"><input type="checkbox">Réponse correcte</label><label class="c"><input type="checkbox">Source citée</label></td><td class="cases"><label class="c"><input type="checkbox">Outil appelé</label><label class="c"><input type="checkbox">Réponse correcte</label><label class="c"><input type="checkbox">Source citée</label></td></tr></tbody></table></div><div class="suivi-barre"><button>Tout décocher</button></div>
+<p><b>Attendu.</b> le workflow fixe appelle le RAG pour tout (y compris Q1, Q4, Q5) et ne comprend pas Q6 ; l’agent appelle l’outil adapté : RAG pour Q2, Q3, Q6 ; base pour Q4 ; <code>date_du_jour</code> pour Q5 ; deux outils pour Q7.</p>
+<p><b>Interprétation :</b> l’agent apporte le <b>choix</b> (outil ou pas), la <b>mémoire</b> (Q6) et les <b>outils multiples</b>. Il coûte un appel de modèle de plus par question et un comportement moins prévisible. Règle : peu de cas connus, un workflow fixe suffit ; dès que le bon chemin dépend de la question, l’agent devient utile. <b>Votre ✔ vient d’un seul essai</b> : le TP suivant rejouera ces mêmes questions 3 fois par script, pour voir si le résultat tient. Notez vos observations : elles alimentent votre note.</p>
+</div>
+</section>
+<section class="p6"><h2 id="p6" class="ban"><span class="num">6</span><span class="nm"><small>Partie 6 · optionnelle</small>Aller plus loin</span></h2>
+<p class="sub">Jusqu’ici, vous parlez à l’agent dans l’éditeur de n8n. Pour que vos utilisateurs le fassent depuis un site, n8n expose le chat par une adresse web (un <b>webhook</b>) et fournit un petit widget JavaScript.</p>
+<div class="step"><h3><span class="tag">Faire</span>6.1 Rendre le chat accessible par une adresse web</h3>
+<p><b>But.</b> Donner à l’agent une URL que d’autres programmes, comme votre page web, peuvent appeler.</p>
+<p>Dans <code>BU - agent</code> (modèle, mémoire et outils branchés), double-cliquez le déclencheur : <b>Make Chat Publicly Available</b> activé · Mode <b>Embedded Chat</b> (l’autre choix, <i>Hosted Chat</i>, donne une page de chat toute faite) · Authentication <b>None</b> · Allowed Origins (CORS) <code>*</code> (démonstration locale seulement). Copiez la <b>Production URL</b> (<code>http://localhost:5678/webhook/&lt;identifiant&gt;/chat</code>), puis <b>Publish</b> : l’URL ne répond que si le workflow est publié.</p>
+<img class="shot" alt="capture n8n" src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAGdAvgDASIAAhEBAxEB/8QAHQABAAIDAQEBAQAAAAAAAAAAAAIGAwQHBQEICf/EAFIQAAEDAgIFBQoNAgMGBgIDAAEAAgMEEQUSBhMhMVFBUlORkgcUFSIjYXGTodIXMjQ1VFViZHKBlKKxM0KVwdEWGFZzstMIJCU2dHVDgiaD4f/EABoBAQADAQEBAAAAAAAAAAAAAAABAgMEBQb/xAA1EQEAAQEFBQcDAgYDAAAAAAAAAQIDEhNSkQQRUVOSFTFiodHS4QVBcSFhMjM0crHBgbLw/9oADAMBAAIRAxEAPwD9BaF6FYTopSjvKBj657QJ6tzfKSH08g8wVnRc9wTR6k0lqsbrMWnxGSaPEp6dmrrpomtjYQGtDWuAQdCRc60t0WocAwOTE8KqMUirKeWEsc7EJnjbKwEFrnEEEEjaF0VARUSfTOrgxDD6Z9PAQK2WnxB1yNTGHBrHj0l7D6LrDQ6eVLZny1+HSOou8m1+enaCY4nSyNDnXI/sa02G3aUHQUVUfp3hDcXfQEyHLKYNaC2xkDcxblvm5N9rX5Vu6P6TU+NTsiipaqnMtM2shM7QBLE7YHCxNtvIbb0HvIqhiemOrwmvrKHDqx8UMUroap8YMMro9hGw3AuDYkC9lsjS2MU1S6TDq1lTTvY18DsjTZ7czXZi7KG2B3nzILMiq2DaXMxjGaWmoqKZ9HUUffQqLtsw5ywtIvyFpFxdZa3S2Cmr30rKCunLajvTWRtblMxbmDdrhvHLuQWRFTaruh4TTU0EskdQHPjdNJGSxroWtcWOuC4XN2nY25NluRaZUM1ZVxRU9VJDTNc587GtI2Mz/FvmsRuNrFBZkVZg0uhmwl1eygq8mZrWtzR2cHC4OfNlA43OzcsJ05oX0LKukpK2qhFOamYwtadSy5G3xtpu12wX3ILYiq8em2FyY4zDGl5e6UQazMywkLcwblzZtx32tdbeKaT0eG1NdFURVGSihbNPMGjI0OvlFyd5IQe6iqlJpvRVseSjpamortbqu9YnRudfLmvmDstrefzL5V6d4ZSVkVNUR1EUhbG6USBrHQ5zZoc0nMT+EHYgtiKsQ6X0TIap1UZBqGzS5hHlD2xyGMtbt2uvb03C1md0LBjWSQSGWNrTI0SHKbvjBL25QcwtlO0ixIQXBFWsD0inxPSCWikw+oo4m0bKloqGgPdme4chItYbt4VlQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQFzt2L1WhGLzUtfh0lXR4rXVFRTS0eaWUuIDgwxgbOF729C6DrWc72L4ZIy4E2uNxtuQUzGmaSaR4YaGTBqagp53xudJLWB8kbWva7axrbX8W1g7lV3UNaznexNaznexBXsR0MwyvnxqWZ1S1+LQshnySWyhu5zNniu3XPmCzVGiuHzsqmEzsZUUDMOcGOAyxMLiLbN/jHb6F7etZzvYmtZzvYgrzdDsPZictXHLUsbK5z3QNLMhe5uUvvlzX82a1+RbuFYBSYZLRyU7pi6lom0EedwN42kEE7N+zevU1rOd7E1rOd7EFcfobRvjqYDW4j3lM2RraQSgRRZzdxaMt+NsxIF9gCniuiFDiNQ+okmqY5nPikzNyOAMbS0eK9rmnY47weIsrBrWc72JrWc72IPAwbRKkweopZqKrrQYGPjyue0iRjnl+V3i7g4ki1j5ytt2j9I6oMxdNnNYK74wtrA3LbdutyL1NaznexNaznexBWJ9BsNkERjnq4Xtztc9hYXSMe8vLTmabC7jYixF96yy6HUMuL9/vqa3MA4MjD2gR5m5TlcG57W3DNYHkVi1rOd7E1rOd7EFTboDhwgLDWVplM7ajWkQ3zNaWi7NXkOwnaWk323uvPxPQB/ezKTCqt0dM6J8MjpZXteWueXWOWweBmNgQPSr5rWc72JrWc72IPBptE6KnxcYhFNUNdmEjoRk1bpA0Nznxc17Ddmt5lt12AUVccSNSJHCvjZFKM2wBl8pGzYdq9PWs53sTWs53sQVyPQ+njpmNjxDEGVccplZWMMbZWktykWDMlrcmX2r6/Q2hdWwVIqKwSMaxst3NcajIbtL3OaXX/CW3Vi1rOd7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ERAREQEREBERAREQEREBEXkY7jseDvhbJQ4lVa0Eg0dK6YNtxtuQeui5p3OdLo3YU6CTDsdkfJiNUBIaJ5Y0GofYF3JYGx4WXS0BUDST55qPSFf1QNJPnmo9IQZtFvlsv4B/IVsVT0W+Wy/gH8hWxAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREG6vOxLA8NxOZk1fRxzSNGW7r7W3vY8RfkNwvRUXOcDsZccboPKh0cwuLE58QFK11XM8yOe/bY5AzYN3xRb8ypf7PYT3qafvKPVHLsubjKTaxvcWubW4r0sz+j9qZn9H7UGm3B8ObHq20cIZ4ni5dnifF6lLDMKocLbI2gp2QiQgutc3tuG3kHINwW1mf0ftTM/o/agmihmf0ftTM/o/agmihmf0ftTM/o/agmihmf0ftTM/o/agmihmf0ftTM/o/agmihmf0ftTM/o/agmihmf0ftTM/o/agmihmf0ftTM/o/agmihmf0ftTM/o/agmihmf0ftTM/o/agmihmf0ftTM/o/agmihmf0ftTM/o/agmihmf0ftTM/o/agmihmf0ftTM/o/agmihmf0ftTM/o/agmihmf0ftTM/o/agmihmf0ftTM/o/agmihmf0ftTM/o/agmihmf0ftTM/o/agmihmf0ftTM/o/agmihmf0ftTM/o/agmihmf0ftTM/o/agmihmf0ftTM/o/ag83RrBxgmHSUomM2epnqMxbltrJHPta53ZrfkvVUMz+j9qk0uPxm2/NB9VA0k+eaj0hX9UDST55qPSEGbRb5bL+AfyFbFU9Fvlsv4B/IVsQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERBuoi8PGsfGG4xQUQhEjZyDPIX21LS4Nabct3EDrQe4irMelkLZCKmBzG2cG5PGc9wm1TWgcpJWU6X4SyNzpZJYi17Y3MkiIc1znlliPM4beG9BYUVdm0ywaGrbTyVBa4uyucRZrfGLQT5iQbLJhOksOJ4jNBDTzxwx0rKpskrCzO1znAEA8lm3Qe8iqcelVRTxU1bitHFBhdWx74ZIpC+RgDS8Z225WgnZu3LcGlFMHva6CpLrtDIWREym7MxJbyADagsCKtjS+h2ODJ5WSBromxROc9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"><img class="shot" alt="capture n8n" src="data:image/jpeg;base64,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"><p><b>Attendu.</b> le nœud affiche une Production URL ; en Hosted Chat, l’ouvrir dans le navigateur donne un chat qui parle à votre agent.</p>
+<p><b>Interprétation :</b> le workflow est devenu un service, comme l’API du RAG en 2.1. Les réglages <code>*</code> et <b>None</b> sont acceptables en local, jamais sur Internet (6.3).</p>
+</div>
+<div class="step"><h3><span class="tag">Faire</span>6.2 Intégrer le widget dans une page HTML</h3>
+<p><b>But.</b> Faire parler votre page à l’agent : le site ne contient aucune logique d’agent, juste un widget et une URL.</p>
+<p>Dans le dossier de travail, créez un dossier <code>site_bu</code> et, dedans :</p>
+<pre data-tag="Nouveau fichier" data-f="site_bu/index.html">&lt;!DOCTYPE html&gt;
+&lt;html lang="fr"&gt;
+&lt;head&gt;
+  &lt;meta charset="utf-8"&gt;
+  &lt;title&gt;Bibliothèque Ibn Rochd&lt;/title&gt;
+  &lt;link href="https://cdn.jsdelivr.net/npm/@n8n/chat/dist/style.css" rel="stylesheet"&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;Bibliothèque universitaire Ibn Rochd&lt;/h1&gt;
+  &lt;p&gt;Posez vos questions à l'assistant (bulle en bas à droite).&lt;/p&gt;
+
+  &lt;script type="module"&gt;
+    import { createChat } from 'https://cdn.jsdelivr.net/npm/@n8n/chat/dist/chat.bundle.es.js';
+
+    createChat({
+      // collez ici la Production URL copiée en 6.1
+      webhookUrl: 'http://localhost:5678/webhook/VOTRE-IDENTIFIANT/chat',
+      initialMessages: ['Bonjour ! Posez-moi une question sur la bibliothèque.'],
+      i18n: {
+        en: {
+          title: 'Assistant Ibn Rochd',
+          subtitle: 'Règlement, services, disponibilité des livres',
+          footer: '',
+          getStarted: 'Nouvelle conversation',
+          inputPlaceholder: 'Votre question…',
+        },
+      },
+    });
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</pre>
+<p>Servez la page depuis T4 (ne l’ouvrez pas par double-clic : le navigateur bloquerait les appels vers n8n) :</p>
+<pre data-tag="Terminal T4" data-f="servir la page">cd C:\generative_ai\notebooks\site_bu
+python -m http.server 5500</pre>
+<p>Ouvrez http://127.0.0.1:5500, cliquez la bulle et posez : <i>Le livre Béton armé est-il disponible aujourd’hui ?</i> Dans n8n, l’onglet <b>Executions</b> montre la conversation.</p>
+<p><b>Attendu.</b> la bulle répond comme dans l’éditeur ; la conversation apparaît dans Executions.</p>
+</div>
+<div class="step"><h3><span class="tag">Vérifier</span>6.3 Ce qui change en production</h3>
+<p><b>But.</b> Comprendre pourquoi la démonstration locale ne peut pas être mise en ligne telle quelle : sécurité, coût, disponibilité.</p>
+<p>Répondez par écrit, une ou deux phrases chacune :</p>
+<ol><li>Qui peut ouvrir votre page et parler à l’agent aujourd’hui ? Et si n8n était en ligne avec Allowed Origins <code>*</code> et Authentication <b>None</b> ?</li>
+<li>Chaque message appelle le modèle. Qui paie ? Que se passe-t-il si quelqu’un envoie 10 000 messages ?</li>
+<li>Où est votre clé Groq ? Ouvrez <code>index.html</code> : y est-elle ?</li>
+<li>Que devient Simple Memory si n8n redémarre ? Quelle solution durable ?</li>
+<li>n8n, l’API (T2), le serveur MCP (T3) et la base tournent sur votre PC : que faut-il pour qu’ils répondent 24 h sur 24 ?</li>
+<li>Votre agent peut <b>réserver</b> (4.8) : qui l’empêche de le faire pour n’importe qui ?</li></ol>
+<details><summary>Éléments de réponse</summary><ol>
+<li>Aujourd’hui, seule votre machine. En ligne, tout le monde : restreindre Allowed Origins au domaine du site, activer une authentification, utiliser HTTPS.</li>
+<li>Vous. Limiter le débit, fixer des quotas, authentifier les utilisateurs.</li>
+<li>Dans la credential de n8n, jamais dans la page : c’est l’intérêt de cette architecture.</li>
+<li>Elle est perdue. Stocker la mémoire dans une base (Postgres, Redis).</li>
+<li>Un hébergement (serveur ou conteneurs), les services lancés en continu, une vraie base et des sauvegardes.</li>
+<li>Personne, pour l’instant : c’est le sujet du TP suivant.</li></ol></details>
+<p><b>Interprétation :</b> passer d’une démonstration à un produit, c’est surtout traiter la sécurité, le coût et la disponibilité. L’agent change peu ; ce sont ses alentours qui demandent du travail (hébergement : serveur avec Docker, ou offre cloud de n8n).</p>
+</div>
+<h3>Changer de domaine</h3>
+<p>Pour le même agent sur un autre sujet (clinique, magasin, administration), vous ne changez que trois choses : nœuds, mémoire et forme de l’architecture restent identiques.</p>
+<div class="tw"><table><tbody><tr><th>Ce que vous changez</th><th>Dans ce TP</th><th>Pour votre domaine</th></tr>
+<tr><td>Le domaine (le RAG)</td><td>4 PDF de la bibliothèque, <code>mon_rag.py</code></td><td>Vos propres documents, réindexés (Annexe F du TP6)</td></tr>
+<tr><td>Les outils</td><td><code>consulter_documents</code>, <code>chercher_disponibilite</code>, <code>reserver_livre</code>, <code>date_du_jour</code></td><td>Un outil par besoin, avec sa description et ses limites</td></tr>
+<tr><td>Le prompt système</td><td>Assistant de la bibliothèque Ibn Rochd</td><td>Le rôle, les règles, ce que l’agent ne doit jamais faire</td></tr></tbody></table></div>
+</section>
+<h3>Si ça ne marche pas</h3>
+<div class="tw"><table><tbody><tr><th>Symptôme</th><th>Cause probable</th><th>Remède</th></tr>
+<tr><td><code>n8n</code> : commande introuvable</td><td>Terminal ouvert avant l’installation, ou <code>npm install -g</code> échoué</td><td>Fermez et rouvrez le terminal ; relancez <code>npm install n8n -g</code></td></tr>
+<tr><td>n8n refuse de démarrer (version de Node)</td><td>Node.js trop ancien</td><td>Installez la version LTS (1.1)</td></tr>
+<tr><td>Port 5678 déjà utilisé</td><td>n8n déjà lancé dans un autre terminal</td><td>Fermez l’autre terminal, ou utilisez l’onglet déjà ouvert</td></tr>
+<tr><td>Nœud HTTP : <code>ECONNREFUSED 127.0.0.1:8000</code></td><td>T2 (uvicorn) arrêté, ou lancé dans le mauvais dossier</td><td>Relancez <code>uvicorn rag_service:app --port 8000</code> depuis <code>notebooks\</code></td></tr>
+<tr><td><code>ModuleNotFoundError</code> dans T2, T3 ou T4</td><td>Environnement <code>genai</code> non activé</td><td><code>genai\Scripts\activate</code> puis relancez</td></tr>
+<tr><td>Erreur <code>does not support tools</code> (Ollama)</td><td>Modèle sans tool calling</td><td>Utilisez <code>llama3.2</code> ou passez à Groq</td></tr>
+<tr><td>L’agent n’appelle jamais l’outil</td><td>Description trop vague, ou petit modèle local</td><td>Précisez la description (4.2), ajoutez une règle au prompt, ou changez de modèle</td></tr>
+<tr><td>L’agent appelle l’outil pour tout</td><td>Description sans la phrase « Ne sait PAS »</td><td>Ajoutez les limites de l’outil à sa description</td></tr>
+<tr><td><code>No module named 'mcp.server.fastmcp'</code> (« This is mcp 2.x »)</td><td>Version 2.x de <code>mcp</code> installée</td><td>Dans T3 : <code>pip install "mcp[cli]&lt;2"</code>, puis relancez <code>python mcp_biblio.py</code></td></tr>
+<tr><td><code>unable to open database file</code> ou <code>no such table: livres</code></td><td>Base non créée, ou créée dans un autre dossier</td><td>Relancez <code>python creer_base.py</code> depuis le dossier de <code>outils_bu.py</code></td></tr>
+<tr><td><code>no such table: reservations</code></td><td>Table non créée</td><td>Lancez <code>python creer_reservations.py</code></td></tr>
+<tr><td><code>reserver_livre</code> absent de la liste des outils MCP</td><td>T3 non relancé, ou nœud MCP Client non rouvert</td><td><b>Ctrl + C</b> dans T3 puis relancez ; rouvrez le nœud</td></tr>
+<tr><td>MCP Client : connexion impossible</td><td>T3 arrêté, mauvaise URL ou mauvais transport</td><td>Vérifiez <code>http://127.0.0.1:8001/mcp</code> et <b>HTTP Streamable</b></td></tr>
+<tr><td>Widget : rien ne s’affiche, ou erreur CORS</td><td>Workflow non publié, Allowed Origins trop restrictif, ou page ouverte en double-clic</td><td>Publiez, mettez <code>*</code> pour la démo, servez la page avec <code>python -m http.server 5500</code></td></tr>
+<tr><td>Groq : erreur 429</td><td>Quota atteint</td><td>Annexe E du TP6 ; attendez ou changez de modèle</td></tr>
+<tr><td>L’agent « oublie » la conversation, ou parle d’un outil supprimé</td><td>Nouvelle session, n8n redémarré, ou mémoire de la session</td><td>Normal avec Simple Memory (3.2) ; faites <b>New session</b></td></tr></tbody></table></div>
+</main>
+<script>
+document.querySelectorAll('pre:not(.nocopy)').forEach(function(p){if(p.parentNode.classList.contains('cb'))return;
+  var w=document.createElement('div');w.className='cb';
+  var h=document.createElement('div');h.className='ch';
+  h.innerHTML='<span><b>'+(p.dataset.tag||'')+'</b>'+(p.dataset.f||'')+'</span><button type="button">Copier</button>';
+  p.replaceWith(w);w.append(h,p);
+  h.querySelector('button').onclick=function(){
+    var b=this,t=p.textContent;
+    function ok(){b.textContent='Copié ✓';setTimeout(function(){b.textContent='Copier'},1500)}
+    function old(){var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');ok()}catch(e){}a.remove()}
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(ok,old)}else{old()}
+  };
+});
+
+(function(){
+ function init(){
+ if(document.body.classList.contains('editing'))return;
+ var main=document.querySelector('main'),last=null,selImg=null;
+ var tb=document.createElement('div');tb.className='edtb';
+ tb.innerHTML='<button type="button" id="e1">Insérer une image…</button><button type="button" id="e2">Enregistrer le HTML</button><button type="button" id="e3">Quitter</button><small>Mode édition : cliquez dans le texte pour le modifier. Cliquez où vous voulez une capture puis Ctrl+V (ou glissez un fichier). Clic sur une image puis Suppr pour l’enlever.</small>';
+ document.body.appendChild(tb);
+ document.body.classList.add('editing');main.contentEditable='true';
+ document.querySelectorAll('.ch').forEach(function(h){h.contentEditable='false'});
+ document.addEventListener('selectionchange',function(){var s=getSelection();if(s.rangeCount&&main.contains(s.anchorNode))last=s.getRangeAt(0).cloneRange()});
+ function put(src){
+  var f=document.createElement('p'),i=document.createElement('img');i.className='shot';i.alt='capture';i.src=src;f.appendChild(i);
+  var n=last?last.startContainer:null;
+  if(!n){main.appendChild(f);return}
+  var el=n.nodeType===1?n:n.parentElement,b=el.closest('.cb,table,ul,ol,p,h3')||el;
+  b.insertAdjacentElement('afterend',f);
+ }
+ function lire(file){
+  if(!file||file.type.indexOf('image/')!==0)return;
+  var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){
+   var w=Math.min(1000,im.width),c=document.createElement('canvas');c.width=w;c.height=Math.round(im.height*w/im.width);
+   c.getContext('2d').drawImage(im,0,0,c.width,c.height);put(c.toDataURL('image/jpeg',.88))};im.src=r.result};r.readAsDataURL(file);
+ }
+ main.addEventListener('paste',function(e){var it=(e.clipboardData||{}).items||[];for(var k=0;k<it.length;k++){if(it[k].type.indexOf('image/')===0){e.preventDefault();lire(it[k].getAsFile());return}}});
+ main.addEventListener('drop',function(e){var fs=e.dataTransfer&&e.dataTransfer.files;if(fs&&fs.length){e.preventDefault();for(var k=0;k<fs.length;k++)lire(fs[k])}});
+ main.addEventListener('click',function(e){if(selImg)selImg.classList.remove('sel');selImg=e.target.tagName==='IMG'?e.target:null;if(selImg)selImg.classList.add('sel')});
+ document.addEventListener('keydown',function(e){if(selImg&&(e.key==='Delete'||e.key==='Backspace')){var p=selImg.parentNode;selImg.remove();if(p.tagName==='P'&&!p.textContent.trim()&&!p.children.length)p.remove();selImg=null;e.preventDefault()}});
+ document.getElementById('e1').onclick=function(){var i=document.createElement('input');i.type='file';i.accept='image/*';i.multiple=true;i.onchange=function(){for(var k=0;k<i.files.length;k++)lire(i.files[k])};i.click()};
+ document.getElementById('e2').onclick=function(){
+  var d=document.documentElement.cloneNode(true);
+  d.querySelectorAll('.edtb').forEach(function(x){x.remove()});
+  d.querySelectorAll('.cb').forEach(function(w){w.replaceWith(w.querySelector('pre'))});
+  d.querySelectorAll('[contenteditable]').forEach(function(x){x.removeAttribute('contenteditable')});
+  d.querySelectorAll('.sel').forEach(function(x){x.classList.remove('sel')});
+  d.querySelector('body').classList.remove('editing');
+  var a=document.createElement('a'),n=decodeURIComponent(location.pathname.split('/').pop())||'tp.html';
+  a.href=URL.createObjectURL(new Blob(['<!DOCTYPE html>\n'+d.outerHTML],{type:'text/html'}));a.download=n;a.click();
+ };
+ document.getElementById('e3').onclick=function(){if(/[?#]edit/.test(location.href))location.href=location.href.replace(/[?#]edit.*$/,'');else location.reload()};
+ }
+ if(/edit/.test(location.search+location.hash))init();
+ var h=document.querySelector('h1'),c=0,t;
+ if(h)h.addEventListener('click',function(){c++;clearTimeout(t);t=setTimeout(function(){c=0},700);if(c>=3){c=0;init()}});
+ document.addEventListener('keydown',function(e){if(e.altKey&&e.shiftKey&&(e.key==='E'||e.key==='e'||e.code==='KeyE'))init()});
+})();
+</script><script id="cases-5-1-js">
+(function(){
+  var ths=[].slice.call(document.querySelectorAll('th'));
+  var th=ths.filter(function(h){return h.textContent.trim()==='Workflow fixe'})[0];
+  if(!th) return;
+  var table=th.closest('table'); table.classList.add('suivi');
+  var cols=['Workflow fixe','Agent + MCP'], labels=['Outil appelé','Réponse correcte','Source citée'];
+  var KEY='tp-n8n-5-1', st={};
+  try{st=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+  function maj(td){var ins=td.querySelectorAll('input');td.classList.toggle('ok',ins[1].checked)}
+  [].slice.call(table.rows).slice(1).forEach(function(tr){
+    var q=tr.cells[0].textContent.trim();
+    [3,4].forEach(function(ci,k){
+      var td=tr.cells[ci]; td.classList.add('cases');
+      labels.forEach(function(l,i){
+        var id=q+'-'+k+'-'+i, lab=document.createElement('label'); lab.className='c';
+        var cb=document.createElement('input'); cb.type='checkbox'; cb.checked=!!st[id];
+        cb.addEventListener('change',function(){st[id]=cb.checked;save();maj(td)});
+        lab.appendChild(cb); lab.appendChild(document.createTextNode(l)); td.appendChild(lab);
+      });
+      maj(td);
+    });
+  });
+  var barre=document.createElement('div'); barre.className='suivi-barre';
+  var b=document.createElement('button'); b.textContent='Tout décocher';
+  b.onclick=function(){if(!confirm('Décocher toutes les cases du tableau 5.1 ?'))return;
+    st={};save();table.querySelectorAll('input').forEach(function(c){c.checked=false});
+    table.querySelectorAll('td.cases').forEach(function(td){td.classList.remove('ok')})};
+  barre.appendChild(b); table.parentNode.parentNode.insertBefore(barre,table.parentNode.nextSibling);
+})();
+</script>
+
+</body></html>
